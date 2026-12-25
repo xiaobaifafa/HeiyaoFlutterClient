@@ -1,0 +1,147 @@
+﻿{
+    "inbounds":  [
+                     {
+                         "listen":  "127.0.0.1",
+                         "port":  10808,
+                         "protocol":  "socks",
+                         "settings":  {
+                                          "auth":  "noauth",
+                                          "udp":  true
+                                      },
+                         "sniffing":  {
+                                          "destOverride":  [
+                                                               "http",
+                                                               "tls"
+                                                           ],
+                                          "enabled":  true
+                                      },
+                         "tag":  "socks-in"
+                     },
+                     {
+                         "listen":  "127.0.0.1",
+                         "port":  10809,
+                         "protocol":  "http",
+                         "sniffing":  {
+                                          "destOverride":  [
+                                                               "http",
+                                                               "tls"
+                                                           ],
+                                          "enabled":  true
+                                      },
+                         "tag":  "http-in"
+                     }
+                 ],
+    "log":  {
+                "loglevel":  "warning"
+            },
+    "outbounds":  [
+                      {
+                          "protocol":  "split-anytls",
+                          "settings":  {
+                                           "fingerprint":  "chrome",
+                                           "insecure":  false,
+                                           "peer_a":  "187.53.87.37:443",
+                                           "peer_b":  "187.53.85.238:443",
+                                           "policy":  {
+                                                          "keepalive_pad":  {
+                                                                                "bytes_range":  [
+                                                                                                    16,
+                                                                                                    128
+                                                                                                ],
+                                                                                "enabled":  true,
+                                                                                "interval_sec_range":  [
+                                                                                                           15,
+                                                                                                           35
+                                                                                                       ]
+                                                                            },
+                                                          "peers":  {
+                                                                        "peer_a":  {
+                                                                                       "addr":  "187.53.87.37:443",
+                                                                                       "id":  1,
+                                                                                       "reality":  {
+                                                                                                       "fingerprint":  "chrome",
+                                                                                                       "public_key":  "XaCdNOtQ3WZnLiY3zTLaEhul_OfTmCDaRVUNicoA4is",
+                                                                                                       "server_names":  [
+                                                                                                                            "www.apple.com"
+                                                                                                                        ],
+                                                                                                       "short_ids":  [
+                                                                                                                         "af83dba7fe69e1cf"
+                                                                                                                     ]
+                                                                                                   },
+                                                                                       "security_mode":  "reality"
+                                                                                   },
+                                                                        "peer_b":  {
+                                                                                       "addr":  "187.53.85.238:443",
+                                                                                       "id":  2,
+                                                                                       "security_mode":  "tls",
+                                                                                       "tls":  {
+                                                                                                   "alpn":  [
+                                                                                                                "h2",
+                                                                                                                "http/1.1"
+                                                                                                            ],
+                                                                                                   "fingerprint":  "chrome",
+                                                                                                   "insecure":  false,
+                                                                                                   "server_name":  "cdn.longmaoyun.help"
+                                                                                               }
+                                                                                   }
+                                                                    },
+                                                          "rotation":  {
+                                                                           "down_rotate_bytes_range":  [
+                                                                                                           1800000000,
+                                                                                                           2100000000
+                                                                                                       ],
+                                                                           "down_rotate_sec_range":  [
+                                                                                                         3600,
+                                                                                                         7200
+                                                                                                     ],
+                                                                           "idle_rotate_sec_range":  [
+                                                                                                         2700,
+                                                                                                         3600
+                                                                                                     ],
+                                                                           "up_rotate_bytes_range":  [
+                                                                                                         536870912,
+                                                                                                         1073741824
+                                                                                                     ],
+                                                                           "up_rotate_sec_range":  [
+                                                                                                       3600,
+                                                                                                       7200
+                                                                                                   ]
+                                                                       },
+                                                          "scheduler":  {
+                                                                            "role_mode":  "fixed_a_up_b_down",
+                                                                            "udp_sticky":  true
+                                                                        }
+                                                      },
+                                           "psk":  "YOUR_PSK_HERE"
+                                       },
+                          "tag":  "split-proxy"
+                      },
+                      {
+                          "protocol":  "freedom",
+                          "tag":  "direct"
+                      }
+                  ],
+    "routing":  {
+                    "domainStrategy":  "AsIs",
+                    "rules":  [
+                                  {
+                                      "ip":  [
+                                                 "127.0.0.0/8",
+                                                 "10.0.0.0/8",
+                                                 "172.16.0.0/12",
+                                                 "192.168.0.0/16",
+                                                 "::1/128",
+                                                 "fc00::/7",
+                                                 "fe80::/10"
+                                             ],
+                                      "outboundTag":  "direct",
+                                      "type":  "field"
+                                  },
+                                  {
+                                      "network":  "tcp,udp",
+                                      "outboundTag":  "split-proxy",
+                                      "type":  "field"
+                                  }
+                              ]
+                }
+}
